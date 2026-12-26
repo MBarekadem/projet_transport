@@ -15,8 +15,11 @@ const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "15mb" }));
+app.use(express.urlencoded({
+  extended: true,
+  limit: "15mb"
+}));
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Smart TUN_MOVE API is running" });

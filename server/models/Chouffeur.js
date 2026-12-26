@@ -19,11 +19,23 @@ const chauffeurSchema = new mongoose.Schema({
     required: true,
     select: false
   },
-  telephone: String,
   CIN: {
+  type: String,
+  required: true,
+  unique: true,
+  minlength: 8,
+  maxlength: 8
+},
+  telephone: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    minlength: 8,
+  maxlength: 8
+  },
+    photo: {
+    type: String,
+    default: ""
   },
   permisConduire: {
     type: String,

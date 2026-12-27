@@ -8,10 +8,25 @@ const tripSchema = new mongoose.Schema({
   expectedArrivalTime: Date,
   actualArrivalTime: Date,
   status: {
-    type: String,
-    enum: ["scheduled", "in_progress", "completed", "cancelled", "delayed"],
-    default: "scheduled"
-  }
+  type: String,
+  enum: [
+    "scheduled",
+    "in_progress",
+    "completed",
+    "cancelled",
+    "delayed"
+  ],
+  default: "scheduled"
+},
+  actualDepartureTime: {
+  type: Date,
+  default: null
+},
+
+completedStops: [{
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "BusStop"
+}],
 }, { timestamps: true });
 
 module.exports = mongoose.model("Trip", tripSchema);

@@ -9,6 +9,21 @@ const asyncHandler = require("../utils/asyncHandler");
 
 
 
+const getMyProfile = asyncHandler(async (req, res) => {
+  const chauffeur = await Chauffeur.findById(req.user.id)
+    .select("-password");
+
+  if (!chauffeur) {
+    return res.status(404).json({
+      message: "Profil chauffeur introuvable."
+    });
+  }
+
+  res.status(200).json(chauffeur);
+});
+
+
+
 // controllers/chauffeurController.js
 // Adaptez les chemins à votre projet
 
@@ -211,4 +226,4 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { register, login ,getChauffeurs, updateChauffeur, deleteChauffeur};
+module.exports = { register, login ,getChauffeurs, getMyProfile, updateChauffeur, deleteChauffeur};

@@ -10,6 +10,9 @@ const tripRoutes = require("./routes/tripRoutes");
 const ticketRoutes = require("./routes/ticketRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const complaintRoutes = require("./routes/complaintRoutes");
+const scheduleRoutes = require("./routes/scheduleRoutes");
+const driverTripRoutes = require("./routes/driverTripRoutes");
+const driverRoutes = require("./routes/driverRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -34,7 +37,9 @@ app.use("/api/trips", tripRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/complaints", complaintRoutes);
-
+app.use("/api/schedules", scheduleRoutes);
+app.use("/api/driver-trips", driverTripRoutes);
+app.use("/api/driver", driverRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

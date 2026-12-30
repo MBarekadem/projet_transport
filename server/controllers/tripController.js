@@ -352,13 +352,14 @@ const updateTrip = asyncHandler(async (req, res) => {
   }
 
   if (status !== undefined) {
-    const allowedStatuses = [
-      "scheduled",
-      "in_progress",
-      "completed",
-      "cancelled",
-      "delayed"
-    ];
+   const allowedStatuses = [
+  "scheduled",
+  "in_progress",
+  "completed",
+  "cancelled",
+  "delayed",
+  "suspended"
+];
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
@@ -366,13 +367,11 @@ const updateTrip = asyncHandler(async (req, res) => {
       });
     }
 
-    if (
-      ["completed", "cancelled"].includes(trip.status) &&
-      status !== trip.status
-    ) {
-      return res.status(400).json({
-        message: "Un trajet terminé ou annulé ne peut pas être réactivé."
-      });
+   if (trip.status === "completed" && status !== "completed") {
+  return res.status(400).json({
+    message: "Un trajet terminé ne peut pas être réactivé."
+  });
+
     }
 
     trip.status = status;

@@ -393,7 +393,7 @@ export default function Chauffeur() {
     const { nom, prenom, email, telephone, photo } = edit;
 
     const success = await run(
-      '/api/chauffeur/me',
+      '/api/driver/me',
       'PUT',
       {
         nom,
@@ -467,7 +467,7 @@ export default function Chauffeur() {
         {/* HEADER */}
         <header className="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 px-space-xl flex items-center justify-between">
           <span className="font-title-md text-title-md text-on-surface-variant">
-            Operations Console
+            profil chauffeur
           </span>
 
           <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center overflow-hidden">
@@ -489,56 +489,67 @@ export default function Chauffeur() {
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
 
             {/* PROFIL CHAUFFEUR */}
-            <div className={`lg:col-span-7 ${box}`}>
+            {/* PROFIL CHAUFFEUR */}
+<div className={`lg:col-span-7 ${box}`}>
 
-              <div className="flex items-center gap-space-md">
+  <div className="flex items-center gap-space-md">
 
-                <div className="w-20 h-20 rounded-2xl bg-surface-container-high overflow-hidden flex items-center justify-center shrink-0">
-                  {profile?.photo ? (
-                    <img
-                      src={profile.photo}
-                      alt="Photo du chauffeur"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Icon name="person" />
-                  )}
-                </div>
+    {/* PHOTO + CRAYON */}
+    <div className="relative w-20 h-20 shrink-0">
 
-                <div className="min-w-0">
-                  
+      <div className="w-full h-full rounded-2xl bg-surface-container-high overflow-hidden flex items-center justify-center">
+        {profile?.photo ? (
+          <img
+            src={profile.photo}
+            alt="Photo du chauffeur"
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <Icon name="person" />
+        )}
+      </div>
 
-                  <h1 className="font-headline-sm text-headline-sm">
-                    {profile
-                      ? `${profile.prenom} ${profile.nom}`
-                      : 'Chargement...'}
-                  </h1>
+      {/* BOUTON MODIFIER PHOTO / PROFIL */}
+      <button
+        type="button"
+        disabled={!profile}
+        onClick={() =>
+          setEdit({
+            ...profile,
+            photo: profile.photo || '',
+          })
+        }
+        title="Modifier le profil"
+        aria-label="Modifier le profil"
+        className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-primary text-on-primary shadow-lg flex items-center justify-center border-2 border-surface hover:scale-110 transition-transform disabled:opacity-50"
+      >
+        <Icon name="edit" />
+      </button>
 
-                  <p className="text-on-surface-variant break-all">
-                    email: {profile?.email}
-                  </p>
+    </div>
 
-                  <p className="text-on-surface-variant">
-                    telephone: {profile?.telephone}
-                  </p>
-                </div>
-              </div>
+    {/* INFORMATIONS CHAUFFEUR */}
+    <div className="min-w-0">
 
-              <button
-                type="button"
-                disabled={!profile}
-                onClick={() =>
-                  setEdit({
-                    ...profile,
-                    photo: profile.photo || '',
-                  })
-                }
-                className="mt-space-md px-space-md py-space-sm rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center gap-space-sm"
-              >
-                <Icon name="edit" />
-                Modifier le profil
-              </button>
-            </div>
+      <h1 className="font-headline-sm text-headline-sm">
+        {profile
+          ? `${profile.prenom} ${profile.nom}`
+          : 'Chargement...'}
+      </h1>
+
+      <p className="text-on-surface-variant break-all">
+        email: {profile?.email}
+      </p>
+
+      <p className="text-on-surface-variant">
+        telephone: {profile?.telephone}
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
 
             {/* INFORMATIONS LIGNE */}
             <div className="lg:col-span-5 bg-primary text-on-primary rounded-xl p-space-lg shadow-md">

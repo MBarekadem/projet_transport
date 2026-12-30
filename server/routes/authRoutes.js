@@ -11,7 +11,8 @@ router.get(
   protect,
   allowRoles("chauffeur"),
   getMyProfile
-);router.get('/', getChauffeurs);
+)
+;router.get('/', getChauffeurs);
 router.put('/:id', updateChauffeur);
 router.delete('/:id', deleteChauffeur);
 

@@ -63,6 +63,50 @@ const makeDeparture = (stops) => ({
     departureTime: "",
   })),
 });
+const handleEditTrip = (trip) => {
+  setEditingTrip(trip);
+  setShowTripModal(true);
+};
+
+const handleSuspendTrip = async (trip) => {
+  const isSuspended = trip.status === "suspended";
+
+  const message = isSuspended
+    ? "Voulez-vous réactiver ce trajet ?"
+    : "Voulez-vous suspendre ce trajet ?";
+
+  if (!window.confirm(message)) return;
+
+  try {
+    const newStatus = isSuspended ? "scheduled" : "suspended";
+
+    await api(`/trips/${trip._id}`, "PUT", {
+      status: newStatus
+    });
+
+    await loadTrips();
+  } catch (error) {
+    alert(error.message || "Une erreur est survenue.");
+  }
+};
+
+const handleDeleteTrip = async (trip) => {
+  if (
+    !window.confirm(
+      "Êtes-vous sûr de vouloir supprimer définitivement ce trajet ?"
+    )
+  ) {
+    return;
+  }
+
+  try {
+    await api(`/trips/${trip._id}`, "DELETE");
+    await loadTrips();
+  } catch (error) {
+    alert(error.message || "Impossible de supprimer ce trajet.");
+  }
+};
+
 
 const isPopulated = (stop) =>
   typeof stop === "object" && stop !== null;
@@ -1755,7 +1799,15 @@ function TimeField({ label, value, min, error, onChange }) {
       
 
 {activeTab === "list" && (
-  <TableTrajets trips={trips} lines={lines} buses={buses} drivers={drivers} />
+<TableTrajets
+  trips={trips}
+  lines={lines}
+  buses={buses}
+  drivers={drivers}
+  onEdit={handleEditTrip}
+  onSuspend={handleSuspendTrip}
+  onDelete={handleDeleteTrip}
+/>
 )}
 
       </div>

@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const Chouffeur = require("../models/Chouffeur");
@@ -8,10 +9,10 @@ const IncidentReport = require("../models/IncidentReport");
 
 const asyncHandler = require("../utils/asyncHandler");
 
-// ---------------------------------------------
+// =============================================
 // PROFIL DU CHAUFFEUR CONNECTÉ
 // GET /api/driver/me
-// ---------------------------------------------
+// =============================================
 exports.getMyProfile = asyncHandler(async (req, res) => {
   const chauffeur = await Chouffeur.findById(req.user.id)
     .select("-password");
@@ -30,16 +31,91 @@ exports.getMyProfile = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
-// TRAJET ACTUEL ET PROCHAIN TRAJET
-// GET /api/driver/trips/current
-// ---------------------------------------------
-exports.getMyCurrentTrips = asyncHandler(async (req, res) => {
-  const driverId = req.user.id;
+// =============================================
+// MODIFIER LE PROFIL DU CHAUFFEUR
+// PATCH /api/driver/me
+// =============================================
+exports.updateMyProfile = asyncHandler(async (req, res) => {
+  const { nom, prenom, telephone, photo } = req.body;
 
-  const currentTrip = await Trip.findOne({
-    driver: driverId,
-    status: { $in: ["in_progress", "delayed"] }
+  const updates = {};
+
+  if (nom !== undefined) updates.nom = nom;
+  if (prenom !== undefined) updates.prenom = prenom;
+  if (telephone !== undefined) updates.telephone = telephone;
+  if (photo !== undefined) updates.photo = photo;
+
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Aucune information à modifier."
+    });
+  }
+
+  const chauffeur = await Chouffeur.findByIdAndUpdate(
+    req.user.id,
+    { $set: updates },
+    {
+      new: true,
+      runValidators: true
+    }
+  ).select("-password");
+
+  if (!chauffeur) {
+    return res.status(404).json({
+      success: false,
+      message: "Chauffeur introuvable."
+    });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profil modifié avec succès.",
+    chauffeur
+  });
+});
+
+
+// =============================================
+// RÉCUPÉRER LES LIGNES DU CHAUFFEUR
+// GET /api/driver/lines
+// =============================================
+exports.getMyLines = asyncHandler(async (req, res) => {
+  const trips = await Trip.find({
+    driver: req.user.id
+  })
+    .populate("line")
+    .sort({ departureTime: -1 });
+
+  // Éviter les doublons de lignes.
+  const linesMap = new Map();
+
+  trips.forEach((trip) => {
+    if (trip.line) {
+      linesMap.set(
+        trip.line._id.toString(),
+        trip.line
+      );
+    }
+  });
+
+  const lines = Array.from(linesMap.values());
+
+  res.status(200).json({
+    success: true,
+    count: lines.length,
+    lines
+  });
+});
+
+
+// =============================================
+// RÉCUPÉRER TOUS LES TRAJETS DU CHAUFFEUR
+// GET /api/driver/trips
+// =============================================
+exports.getMyTrips = asyncHandler(async (req, res) => {
+  const trips = await Trip.find({
+    driver: req.user.id
   })
     .populate("bus")
     .populate({
@@ -49,13 +125,50 @@ exports.getMyCurrentTrips = asyncHandler(async (req, res) => {
       }
     })
     .populate("completedStops")
-    .sort({ actualDepartureTime: -1 });
+    .sort({ departureTime: -1 });
 
-  const nextTrip = await Trip.findOne({
-    driver: driverId,
-    status: "scheduled",
-    departureTime: { $gte: new Date() }
-  })
+  res.status(200).json({
+    success: true,
+    count: trips.length,
+    trips
+  });
+});
+
+
+// =============================================
+// RÉCUPÉRER LE BUS AFFECTÉ AU CHAUFFEUR
+// GET /api/driver/bus
+// =============================================
+exports.getMyBus = asyncHandler(async (req, res) => {
+  const bus = await Bus.findOne({
+    assignedDriver: req.user.id
+  }).populate(
+    "assignedDriver",
+    "nom prenom email telephone"
+  );
+
+  if (!bus) {
+    return res.status(404).json({
+      success: false,
+      message: "Aucun bus n'est affecté à ce chauffeur."
+    });
+  }
+
+  res.status(200).json({
+    success: true,
+    bus
+  });
+});
+
+
+// =============================================
+// TRAJET ACTUEL ET PROCHAIN TRAJET
+// GET /api/driver/trips/current
+// =============================================
+exports.getMyCurrentTrips = asyncHandler(async (req, res) => {
+  const driverId = req.user.id;
+
+  const populateTrip = (query) => query
     .populate("bus")
     .populate({
       path: "line",
@@ -63,7 +176,24 @@ exports.getMyCurrentTrips = asyncHandler(async (req, res) => {
         path: "stops"
       }
     })
-    .sort({ departureTime: 1 });
+    .populate("completedStops");
+
+  const currentTrip = await populateTrip(
+    Trip.findOne({
+      driver: driverId,
+      status: { $in: ["in_progress", "delayed"] }
+    }).sort({ actualDepartureTime: -1 })
+  );
+
+  // On ne filtre pas uniquement par date :
+  // un trajet programmé peut avoir une heure de départ dépassée
+  // sans que son statut ait encore changé.
+  const nextTrip = await populateTrip(
+    Trip.findOne({
+      driver: driverId,
+      status: "scheduled"
+    }).sort({ departureTime: 1 })
+  );
 
   res.status(200).json({
     success: true,
@@ -73,10 +203,10 @@ exports.getMyCurrentTrips = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // DÉMARRER UN TRAJET
 // PATCH /api/driver/trips/:id/start
-// ---------------------------------------------
+// =============================================
 exports.startMyTrip = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { id } = req.params;
@@ -133,10 +263,10 @@ exports.startMyTrip = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // TERMINER UN TRAJET
 // PATCH /api/driver/trips/:id/finish
-// ---------------------------------------------
+// =============================================
 exports.finishMyTrip = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { id } = req.params;
@@ -180,10 +310,10 @@ exports.finishMyTrip = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // VALIDER UN ARRÊT
 // PATCH /api/driver/trips/:id/stops/:stopId/complete
-// ---------------------------------------------
+// =============================================
 exports.completeMyStop = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { id, stopId } = req.params;
@@ -246,10 +376,11 @@ exports.completeMyStop = asyncHandler(async (req, res) => {
     });
   }
 
-  // On impose l'ordre des arrêts de la ligne.
+  // Respecter l'ordre des arrêts de la ligne.
   const nextStop = stops.find(stop =>
     !trip.completedStops.some(
-      completed => completed.toString() === stop._id.toString()
+      completed =>
+        completed.toString() === stop._id.toString()
     )
   );
 
@@ -261,6 +392,7 @@ exports.completeMyStop = asyncHandler(async (req, res) => {
   }
 
   trip.completedStops.push(stopId);
+
   await trip.save();
 
   res.status(200).json({
@@ -271,13 +403,14 @@ exports.completeMyStop = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // SIGNALER UN RETARD
 // POST /api/driver/trips/:id/delay
-// ---------------------------------------------
+// =============================================
 exports.reportMyDelay = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { id } = req.params;
+
   const { reason, description, delayMinutes } = req.body;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -333,13 +466,14 @@ exports.reportMyDelay = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // SIGNALER UN INCIDENT
 // POST /api/driver/trips/:id/incident
-// ---------------------------------------------
+// =============================================
 exports.reportMyIncident = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { id } = req.params;
+
   const { type, description, severity } = req.body;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -391,10 +525,10 @@ exports.reportMyIncident = asyncHandler(async (req, res) => {
 });
 
 
-// ---------------------------------------------
+// =============================================
 // ACTUALISER LA POSITION GPS DU BUS
 // PATCH /api/driver/location
-// ---------------------------------------------
+// =============================================
 exports.updateMyLocation = asyncHandler(async (req, res) => {
   const driverId = req.user.id;
   const { latitude, longitude } = req.body;

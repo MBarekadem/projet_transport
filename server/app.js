@@ -40,6 +40,7 @@ app.use("/api/complaints", complaintRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/driver-trips", driverTripRoutes);
 app.use("/api/driver", driverRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
 

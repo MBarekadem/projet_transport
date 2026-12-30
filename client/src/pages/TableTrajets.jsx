@@ -44,7 +44,7 @@ const STYLES = `
   }
 `;
 
-export default function TableTrajets({ trips, lines, buses, drivers }) {
+export default function TableTrajets({ trips, lines, buses, drivers, onEdit,onSuspend ,onDelete }) {
   const [filters, setFilters] = useState(EMPTY);
   const update = (key) => (e) =>
     setFilters((current) => ({ ...current, [key]: e.target.value }));
@@ -53,17 +53,19 @@ export default function TableTrajets({ trips, lines, buses, drivers }) {
     const line = full(trip.line, lines);
     const bus = full(trip.bus, buses);
     const driver = full(trip.driver, drivers);
-    return {
-      id: getId(trip),
-      lineId: getId(trip.line),
-      line: line?.code ? `${line.code} — ${line.name}` : "-",
-      bus: bus?.registrationNumber || "-",
-      driver:
-        `${driver?.prenom || ""} ${driver?.nom || ""}`.trim() || driver?.email || "-",
-      departure: trip.departureTime,
-      arrival: trip.expectedArrivalTime,
-      status: trip.status || "-",
-    };
+   return {
+  id: getId(trip),
+  original: trip,
+  lineId: getId(trip.line),
+  line: line?.code ? `${line.code} — ${line.name}` : "-",
+  bus: bus?.registrationNumber || "-",
+  driver:
+    `${driver?.prenom || ""} ${driver?.nom || ""}`.trim() ||
+    driver?.email || "-",
+  departure: trip.departureTime,
+  arrival: trip.expectedArrivalTime,
+  status: trip.status || "-",
+};
   });
 
   const statuses = [...new Set(rows.map((r) => r.status))];
@@ -135,12 +137,22 @@ export default function TableTrajets({ trips, lines, buses, drivers }) {
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full whitespace-nowrap text-sm">
             <thead className="bg-surface-secondary">
-              <tr>
-                {["Ligne", "Bus", "Chauffeur", "Départ", "Arrivée prévue", "Statut"].map((h) => (
-                  <th key={h} className="p-3 text-left">{h}</th>
-                ))}
-              </tr>
-            </thead>
+  <tr>
+    {[
+      "Ligne",
+      "Bus",
+      "Chauffeur",
+      "Départ",
+      "Arrivée prévue",
+      "Statut",
+      "Actions"
+    ].map((h) => (
+      <th key={h} className="p-3 text-left">
+        {h}
+      </th>
+    ))}
+  </tr>
+</thead>
             <tbody key={animationKey}>
               {visible.map((r, index) => (
                 <tr key={r.id} className="tt-row border-t"
@@ -156,6 +168,62 @@ export default function TableTrajets({ trips, lines, buses, drivers }) {
                       {r.status}
                     </span>
                   </td>
+                  <td className="p-3">
+  <div className="flex items-center gap-2">
+
+    {/* Modifier */}
+    <button
+      type="button"
+      title="Modifier le trajet"
+      onClick={() => onEdit?.(r.original)}
+      className="tt-btn rounded-lg bg-blue-100 px-3 py-2
+                 text-xs font-semibold text-blue-700
+                 hover:bg-blue-200"
+    >
+      Modifier
+    </button>
+
+    {/* Suspendre / Réactiver */}
+    {r.status === "cancelled" ? (
+      <button
+        type="button"
+        title="Réactiver le trajet"
+        onClick={() => onSuspend?.(r.original)}
+        className="tt-btn rounded-lg bg-emerald-100 px-3 py-2
+                   text-xs font-semibold text-emerald-700
+                   hover:bg-emerald-200"
+      >
+        Réactiver
+      </button>
+    ) : (
+      <button
+        type="button"
+        title="Suspendre le trajet"
+        disabled={["completed", "in_progress", "delayed"].includes(r.status)}
+        onClick={() => onSuspend?.(r.original)}
+        className="tt-btn rounded-lg bg-amber-100 px-3 py-2
+                   text-xs font-semibold text-amber-700
+                   hover:bg-amber-200 disabled:cursor-not-allowed
+                   disabled:opacity-40"
+      >
+        Suspendre
+      </button>
+    )}
+
+    {/* Supprimer */}
+    <button
+      type="button"
+      title="Supprimer le trajet"
+      onClick={() => onDelete?.(r.original)}
+      className="tt-btn rounded-lg bg-red-100 px-3 py-2
+                 text-xs font-semibold text-red-700
+                 hover:bg-red-200"
+    >
+      Supprimer
+    </button>
+
+  </div>
+</td>
                 </tr>
               ))}
             </tbody>

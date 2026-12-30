@@ -13,6 +13,7 @@ const complaintRoutes = require("./routes/complaintRoutes");
 const scheduleRoutes = require("./routes/scheduleRoutes");
 const driverTripRoutes = require("./routes/driverTripRoutes");
 const driverRoutes = require("./routes/driverRoutes");
+const publicRoutes = require("./routes/publicRoutes");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -27,6 +28,8 @@ app.use(express.urlencoded({
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Smart TUN_MOVE API is running" });
 });
+
+app.use("/api/public", publicRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

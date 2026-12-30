@@ -453,6 +453,7 @@ export default function Chauffeur() {
 
       {/* SIDEBAR */}
       <aside className="fixed left-0 top-0 h-full w-64 bg-surface-container-low flex flex-col py-space-lg">
+        
         <img
           src={logo}
           alt="Smart TUN_MOVE Logo"

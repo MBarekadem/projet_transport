@@ -1,0 +1,6 @@
+const router = require("express").Router();
+const { getHomeData } = require("../controllers/publicController");
+
+router.get("/home", getHomeData);
+
+module.exports = router;

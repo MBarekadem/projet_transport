@@ -43,7 +43,24 @@ app.use("/api/complaints", complaintRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/driver-trips", driverTripRoutes);
 app.use("/api/driver", driverRoutes);
+const paymentRoutes = require("./routes/paymentRoutes");
+const {
+  handleStripeWebhook,
+} = require("./controllers/paymentController");
 
+// Webhook Stripe : avant express.json()
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook
+);
+
+// Middlewares JSON
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Routes paiement
+app.use("/api/payments", paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
